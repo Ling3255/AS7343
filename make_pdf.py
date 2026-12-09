@@ -29,27 +29,39 @@ def scale_bar(x, y):
     return s
 
 pages = []
-# 第 1 页：圆形带刻度
-D = 170 * MM; cx, cy = PW / 2, PH / 2 - 10
-c = text(PW/2, PH - 50, 'AS7343 Hue Wheel (with ticks)', 16, True)
-c += text(PW/2, PH - 68, '0 deg = red at top, clockwise. Short tick = 10 deg, long tick = 30 deg.', 9, True)
-c += text(PW/2, PH - 80, 'Print at 100% / Actual size (do NOT "fit to page"). Use matte paper.', 9, True)
-c += f'q {D:.2f} 0 0 {D:.2f} {cx-D/2:.2f} {cy-D/2:.2f} cm /Im0 Do Q\n'
-R = 0.475 * D + 6 * MM / 2 + 6
-for a in range(0, 360, 30):
-    r = math.radians(a)
-    c += text(cx + R * math.sin(r), cy + R * math.cos(r) - 3, str(a), 9, True)
-c += scale_bar(PW/2 - 50 * MM, 45)
-pages.append((c, '/Users/mac/hue_wheel/hue_wheel_round_ticks.png'))
 
-# 第 2 页：方形满幅
-S = 180 * MM; cx, cy = PW / 2, PH / 2 - 10
-c = text(PW/2, PH - 50, 'AS7343 Hue Wheel (full square)', 16, True)
-c += text(PW/2, PH - 68, '0 deg = red at top, clockwise. 180 x 180 mm.', 9, True)
-c += text(PW/2, PH - 80, 'Print at 100% / Actual size (do NOT "fit to page"). Use matte paper.', 9, True)
-c += f'q {S:.2f} 0 0 {S:.2f} {cx-S/2:.2f} {cy-S/2:.2f} cm /Im0 Do Q\n'
-c += scale_bar(PW/2 - 50 * MM, 45)
-pages.append((c, '/Users/mac/hue_wheel/hue_wheel_square.png'))
+def round_page(title, img):
+    D = 170 * MM; cx, cy = PW / 2, PH / 2 - 10
+    c = text(PW/2, PH - 50, title, 16, True)
+    c += text(PW/2, PH - 68, NOTE_ANGLE[img] + ' Short tick = 10 deg, long tick = 30 deg.', 9, True)
+    c += text(PW/2, PH - 80, 'Print at 100% / Actual size (do NOT "fit to page"). Use matte paper.', 9, True)
+    c += f'q {D:.2f} 0 0 {D:.2f} {cx-D/2:.2f} {cy-D/2:.2f} cm /Im0 Do Q\n'
+    R = 0.475 * D + 6 * MM / 2 + 6
+    for a in range(0, 360, 30):
+        r = math.radians(a)
+        c += text(cx + R * math.sin(r), cy + R * math.cos(r) - 3, str(a), 9, True)
+    c += scale_bar(PW/2 - 50 * MM, 45)
+    pages.append((c, img))
+
+def square_page(title, img):
+    S = 180 * MM; cx, cy = PW / 2, PH / 2 - 10
+    c = text(PW/2, PH - 50, title, 16, True)
+    c += text(PW/2, PH - 68, NOTE_ANGLE[img] + ' 180 x 180 mm.', 9, True)
+    c += text(PW/2, PH - 80, 'Print at 100% / Actual size (do NOT "fit to page"). Use matte paper.', 9, True)
+    c += f'q {S:.2f} 0 0 {S:.2f} {cx-S/2:.2f} {cy-S/2:.2f} cm /Im0 Do Q\n'
+    c += scale_bar(PW/2 - 50 * MM, 45)
+    pages.append((c, img))
+
+D_ = '/Users/mac/hue_wheel/'
+HUE = '0 deg = red at top, clockwise.'
+GRAY = '0 deg = black at top, clockwise to white at 360 deg.'
+NOTE_ANGLE = {D_ + 'hue_wheel_round_ticks.png': HUE, D_ + 'hue_wheel_square.png': HUE,
+              D_ + 'gray_wheel_round_ticks.png': GRAY, D_ + 'gray_wheel_square.png': GRAY}
+
+round_page('AS7343 Hue Wheel (with ticks)', D_ + 'hue_wheel_round_ticks.png')
+square_page('AS7343 Hue Wheel (full square)', D_ + 'hue_wheel_square.png')
+round_page('AS7343 Gray Wheel (with ticks)', D_ + 'gray_wheel_round_ticks.png')
+square_page('AS7343 Gray Wheel (full square)', D_ + 'gray_wheel_square.png')
 
 objs = []
 def add(b): objs.append(b); return len(objs)
